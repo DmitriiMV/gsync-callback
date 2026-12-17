@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Google Docs Publisher — вход</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.6 system-ui, sans-serif; min-height: 100vh; display: grid; place-items: center; margin: 0; }
+    main { max-width: 430px; padding: 28px; text-align: center; }
+    h1 { font-size: 24px; line-height: 1.25; }
+    a { display: inline-block; padding: 12px 24px; color: white; background: #6941c6; border-radius: 9px; text-decoration: none; font-weight: 600; }
+    a[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="heading">Google Docs Publisher</h1>
+    <p id="status" role="status">Начните подключение Google из настроек Google Docs Publisher в Obsidian.</p>
+    <a id="open" hidden rel="noreferrer">Открыть Obsidian</a>
+    <noscript><p>Для возврата в Obsidian включите JavaScript.</p></noscript>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const p=new URLSearchParams(location.search);
+      const code=p.get('code'), state=p.get('state'), error=p.get('error');
+      if(!code&&!error)return;
+      let vault='';
+      if(state&&state.includes('~')) {
+        try {
+          const s=state.slice(state.indexOf('~')+1).replace(/-/g,'+').replace(/_/g,'/');
+          vault=new TextDecoder().decode(Uint8Array.from(atob(s.padEnd(Math.ceil(s.length/4)*4,'=')),ch=>ch.charCodeAt(0)));
+        }catch{}
+      }
+      const destination='obsidian://gdocs-publisher-auth?'+Object.entries({vault,code,state,error}).filter(([,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+      try{history.replaceState(null,'',location.pathname);}catch{}
+      document.getElementById('heading').textContent=error?'Вход не завершён':'Возвращаемся в Obsidian';
+      document.getElementById('status').textContent=error?'Вернитесь в Obsidian и повторите вход.':'Если Obsidian не открылся, нажмите кнопку.';
+      const link=document.getElementById('open');link.href=destination;link.hidden=false;
+      setTimeout(()=>{location.href=destination;},300);
+    })();
+  </script>
+</body>
+</html>
